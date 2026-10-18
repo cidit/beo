@@ -1,18 +1,19 @@
 
 from matplotlib import pyplot as plt
 import numpy as np
+import math
 
 GRAVITY = 9.81 # m/s^2
 
 
-def trajectory(
-    initial_pos: np.ndarray, # vector in meters
-    instant_velocity: np.ndarray, # vector in meters per second
-    ) -> None:                               
-    """
-    crée un tableau matplotlib qui montre la trajectoire de l'objet jusqu'a ce qu'il touche le sol.
-    """
+def draw_trajectory(
+    p0: np.ndarray, # initial position of the object, vector in meters
+    dp0: np.ndarray, # instantaneous velocity of the object, vector in meters per second
+    ) -> None:
     NUM_OF_SAMPLES = 100
+    
+    # norm = math.sqrt(dp0[0]**2+dp0[1]**2)
+    # angle = math.atan(dp0[1]/dp0[0])
     
     # must figure out how to describe a parabola using a tangent and the rate of change
     # first, figure out height over time
@@ -25,25 +26,30 @@ def trajectory(
     # x = np.linspace(initial_pos[0], initial_pos[0]+5, NUM_OF_SAMPLES) # height over horizontal position
     
     # the tangent following the initial velocity
-    y = x*instant_velocity[1]/instant_velocity[0] + initial_pos[1]
-    
+    y = x*dp0[1]/dp0[0] + p0[1]
     g = y -GRAVITY*x**2
+    d = x*dp0[0] + p0[0]
     
-    d = x*instant_velocity[0]
-    
-    _fig = plt.figure(figsize=(4, 6))
-    # plt.plot(x, y)
+    ax = plt.axes()
+    ax.set_aspect("equal", "box")
+    # _fig = plt.figure(figsize=(4, 6))
+    # plt.plot(d, y)
     # plt.plot(x, g)
     # plt.xlabel("time (s)")
     
     g = g[g>=0]
     
+    # fig = plt.figure()
+    # fig.tight_layout()
+    
     plt.plot(d[:len(g)], g)
     plt.xlabel("distance (m)")
     
     plt.ylabel("height (m)")
+    # plt.xlim(left=0)
+    # plt.axis("equal")
     plt.show()
 
 
-trajectory(initial_pos=np.array((5, 4)), 
-           instant_velocity=np.array((2, 10)),)
+draw_trajectory(p0=np.array((0, 4)), 
+           dp0=np.array((3, 10)),)
